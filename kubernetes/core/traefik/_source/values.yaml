@@ -22,6 +22,6 @@ service:
 resources:
   requests:
     cpu: 20m
-    memory: 132Mi
+    memory: 160Mi
   limits:
-    memory: 132Mi
+    memory: 160Mi

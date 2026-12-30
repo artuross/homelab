@@ -119,12 +119,12 @@ spec:
             periodSeconds: 30
             failureThreshold: 5
           resources:
-            # burstable: idles at ~550Mi, OCR peaks at ~1.1Gi
+            # web worker hit ~1.3Gi on large PDFs; reserve generously so it is never starved
             requests:
               cpu: 100m
-              memory: 256Mi
+              memory: 2Gi
             limits:
-              memory: 1664Mi
+              memory: 3Gi
           volumeMounts:
             - name: data
               mountPath: /usr/src/paperless/data
