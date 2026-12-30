@@ -64,16 +64,6 @@ spec:
                 secretKeyRef:
                   name: paperless
                   key: secret-key
-            - name: PAPERLESS_ADMIN_USER
-              valueFrom:
-                secretKeyRef:
-                  name: paperless
-                  key: admin-user
-            - name: PAPERLESS_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: paperless
-                  key: admin-password
             - name: PAPERLESS_APPS
               value: allauth.socialaccount.providers.openid_connect
             - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
@@ -85,6 +75,17 @@ spec:
             - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
               value: "true"
             - name: PAPERLESS_SOCIAL_AUTO_SIGNUP
+              value: "true"
+            # sync Pocket ID groups to Paperless groups with the same name (must exist in Paperless)
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_GROUPS
+              value: "true"
+            # members get superuser, non-members lose it on next login
+            - name: PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP
+              value: paperless-admin
+            # SSO only: hide the username/password form and go straight to Pocket ID
+            - name: PAPERLESS_DISABLE_REGULAR_LOGIN
+              value: "true"
+            - name: PAPERLESS_REDIRECT_LOGIN_TO_SSO
               value: "true"
           ports:
             - name: http
