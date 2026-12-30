@@ -63,7 +63,7 @@ spec:
             - name: USER
               value: traefik
             - name: GOMEMLIMIT
-              value: 100MiB
+              value: 118MiB
           image: docker.io/traefik:v3.6.15
           imagePullPolicy: IfNotPresent
           lifecycle: null
@@ -103,10 +103,10 @@ spec:
             timeoutSeconds: 2
           resources:
             limits:
-              memory: 112Mi
+              memory: 132Mi
             requests:
               cpu: 20m
-              memory: 112Mi
+              memory: 132Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
