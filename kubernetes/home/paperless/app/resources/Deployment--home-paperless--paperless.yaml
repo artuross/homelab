@@ -81,9 +81,11 @@ spec:
                 secretKeyRef:
                   name: paperless-oidc
                   key: providers
-            # only users that already exist (or are linked) can log in via Pocket ID
+            # Pocket ID is the identity source: create accounts on first login, skip the signup form
             - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
-              value: "false"
+              value: "true"
+            - name: PAPERLESS_SOCIAL_AUTO_SIGNUP
+              value: "true"
           ports:
             - name: http
               containerPort: 8000
