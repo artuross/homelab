@@ -8,6 +8,7 @@ resources:
   - resources/Deployment--home-paperless--paperless.yaml
   - resources/Deployment--home-paperless--valkey.yaml
   - resources/ExternalSecret--home-paperless--paperless.yaml
+  - resources/ExternalSecret--home-paperless--paperless-oidc.yaml
   - resources/IngressRoute--home-paperless--paperless.yaml
   - resources/PersistentVolumeClaim--home-paperless--paperless-data.yaml
   - resources/PersistentVolumeClaim--home-paperless--paperless-media.yaml

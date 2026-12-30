@@ -74,6 +74,16 @@ spec:
                 secretKeyRef:
                   name: paperless
                   key: admin-password
+            - name: PAPERLESS_APPS
+              value: allauth.socialaccount.providers.openid_connect
+            - name: PAPERLESS_SOCIALACCOUNT_PROVIDERS
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-oidc
+                  key: providers
+            # only users that already exist (or are linked) can log in via Pocket ID
+            - name: PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS
+              value: "false"
           ports:
             - name: http
               containerPort: 8000
