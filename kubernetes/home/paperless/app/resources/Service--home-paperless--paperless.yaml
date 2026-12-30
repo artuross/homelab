@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless
+  namespace: home-paperless
+spec:
+  type: ClusterIP
+  selector:
+    app: paperless
+  ports:
+    - name: web
+      port: 80
+      protocol: TCP
+      targetPort: http

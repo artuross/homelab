@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - resources/Certificate--home-paperless--paperless.yaml
+  - resources/Cluster--home-paperless--postgres.yaml
+  - resources/DNSEndpoint--home-paperless--paperless.yaml
+  - resources/Deployment--home-paperless--paperless.yaml
+  - resources/Deployment--home-paperless--valkey.yaml
+  - resources/ExternalSecret--home-paperless--paperless.yaml
+  - resources/IngressRoute--home-paperless--paperless.yaml
+  - resources/PersistentVolumeClaim--home-paperless--paperless-data.yaml
+  - resources/PersistentVolumeClaim--home-paperless--paperless-media.yaml
+  - resources/Service--home-paperless--paperless.yaml
+  - resources/Service--home-paperless--valkey.yaml
+  - resources/VerticalPodAutoscaler--home-paperless--paperless.yaml
+  - resources/VerticalPodAutoscaler--home-paperless--valkey.yaml

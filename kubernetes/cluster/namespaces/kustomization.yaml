@@ -21,3 +21,4 @@ resources:
   - resources/core-vector.yaml
   - resources/core-vpa.yaml
   - resources/home-media.yaml
+  - resources/home-paperless.yaml

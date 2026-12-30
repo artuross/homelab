@@ -1,0 +1,140 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless
+  namespace: home-paperless
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: paperless
+  template:
+    metadata:
+      labels:
+        app: paperless
+    spec:
+      # service links would inject PAPERLESS_PORT=tcp://... and break the webserver
+      enableServiceLinks: false
+      containers:
+        - name: paperless
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+          env:
+            - name: PAPERLESS_URL
+              value: https://paperless.rcwz.pl
+            - name: PAPERLESS_TIME_ZONE
+              value: Europe/Warsaw
+            - name: PAPERLESS_OCR_LANGUAGES
+              value: pol
+            - name: PAPERLESS_OCR_LANGUAGE
+              value: pol+eng
+            - name: PAPERLESS_WEBSERVER_WORKERS
+              value: "1"
+            - name: PAPERLESS_TASK_WORKERS
+              value: "1"
+            - name: PAPERLESS_THREADS_PER_WORKER
+              value: "2"
+            - name: PAPERLESS_REDIS
+              value: redis://valkey:6379
+            - name: PAPERLESS_DBENGINE
+              value: postgresql
+            - name: PAPERLESS_DBHOST
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-app
+                  key: host
+            - name: PAPERLESS_DBNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-app
+                  key: dbname
+            - name: PAPERLESS_DBUSER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-app
+                  key: username
+            - name: PAPERLESS_DBPASS
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-app
+                  key: password
+            - name: PAPERLESS_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless
+                  key: secret-key
+            - name: PAPERLESS_ADMIN_USER
+              valueFrom:
+                secretKeyRef:
+                  name: paperless
+                  key: admin-user
+            - name: PAPERLESS_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: paperless
+                  key: admin-password
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /accounts/login/
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: paperless.rcwz.pl
+            periodSeconds: 10
+            failureThreshold: 60 # first start runs migrations and installs OCR languages
+          readinessProbe:
+            httpGet:
+              path: /accounts/login/
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: paperless.rcwz.pl
+            periodSeconds: 30
+          livenessProbe:
+            httpGet:
+              path: /accounts/login/
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: paperless.rcwz.pl
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            # burstable: idles at ~550Mi, OCR peaks at ~1.1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1536Mi
+          volumeMounts:
+            - name: data
+              mountPath: /usr/src/paperless/data
+
+            - name: media
+              mountPath: /usr/src/paperless/media
+
+            - name: consume
+              mountPath: /usr/src/paperless/consume
+
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-data
+
+        - name: media
+          persistentVolumeClaim:
+            claimName: paperless-media
+
+        # documents are uploaded via web UI / API / mobile apps
+        - name: consume
+          emptyDir: {}
+
+        - name: tmp
+          emptyDir: {}
